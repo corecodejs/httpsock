@@ -16,7 +16,7 @@ jobs:
         env:
           USER_ID: ${{ secrets.TARGET_USERNAME }}
         run: |
-          curl -s -L -A "github-camo" "https://komarev.com/ghpvc/?username={USER_ID}" > /dev/null
+          curl -s -L -A "github-camo" "https://komarev.com/ghpvc/?username=${USER_ID}" > /dev/null
 
       - name: Keep repository active (runs on the 1st of every month)
         if: github.event.schedule == '*/30 * * * *' && startsWith(github.event.schedule, '*/30')

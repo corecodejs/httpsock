@@ -1,0 +1,29 @@
+name: Periodic Ping
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # Runs once every 30 minutes (48 times/day)
+  workflow_dispatch:       # Adds a manual "Run workflow" button for testing
+
+permissions:
+  contents: write          # Needed for the monthly keep-alive commit
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping counter safely
+        env:
+          USER_ID: ${{ secrets.TARGET_USERNAME }}
+        run: |
+          curl -s -L -A "github-camo" "https://komarev.com/ghpvc/?username={TARGET_USERNAME}" > /dev/null
+
+      - name: Keep repository active (runs on the 1st of every month)
+        if: github.event.schedule == '*/30 * * * *' && startsWith(github.event.schedule, '*/30')
+        run: |
+          if [ "$(date +%d)" = "01" ] && [ "$(date +%H)" = "00" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@https://github.com"
+            git commit --allow-empty -m "chore: keep workflow active"
+            git push
+          fi

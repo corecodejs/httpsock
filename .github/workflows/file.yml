@@ -2,7 +2,7 @@ name: Periodic Ping
 
 on:
   schedule:
-    - cron: '4,19,34,49 * * * *' # Runs every 30 mins at :17 and :47 (avoids :00/:30 peak delays)
+    - cron: '19,39,59 * * * *' # Runs every 20 mins x 2
   workflow_dispatch:
 
 permissions:

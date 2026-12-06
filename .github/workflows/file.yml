@@ -2,7 +2,7 @@ name: Periodic Ping
 
 on:
   schedule:
-    - cron: '23 * * * *' # Runs every 20 mins x 2
+    - cron: '23 * * * *' # Runs every hour x 4
   workflow_dispatch:
 
 permissions:
@@ -19,14 +19,14 @@ jobs:
         env:
           USER_ID: ${{ secrets.TARGET_USERNAME }}
         run: |
-          for i in {1..6}; do
+          for i in {1..4}; do
             STATUS=$(curl -s -L -o /dev/null -w "%{http_code}" -A "github-camo" "https://komarev.com/ghpvc/?username=${USER_ID}")
             echo "Hit $i -> HTTP Status: $STATUS"
             if [ "$STATUS" != "200" ]; then
               echo "Non-200 response detected, stopping early."
               break
             fi
-            if [ "$i" -lt 6 ]; then
+            if [ "$i" -lt 4 ]; then
               SLEEP_TIME=$((15 + RANDOM % 7))
               sleep $SLEEP_TIME
             fi

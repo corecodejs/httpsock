@@ -2,7 +2,7 @@ name: Periodic Ping
 
 on:
   schedule:
-    - cron: '7,27,47 * * * *' # Runs every 20 mins x 2
+    - cron: '23 * * * *' # Runs every 20 mins x 2
   workflow_dispatch:
 
 permissions:
@@ -19,9 +19,18 @@ jobs:
         env:
           USER_ID: ${{ secrets.TARGET_USERNAME }}
         run: |
-          curl -s -L -A "github-camo" "https://komarev.com/ghpvc/?username=${USER_ID}" > /dev/null
-          sleep 30
-          curl -s -L -A "github-camo" "https://komarev.com/ghpvc/?username=${USER_ID}" > /dev/null
+          for i in {1..6}; do
+            STATUS=$(curl -s -L -o /dev/null -w "%{http_code}" -A "github-camo" "https://komarev.com/ghpvc/?username=${USER_ID}")
+            echo "Hit $i -> HTTP Status: $STATUS"
+            if [ "$STATUS" != "200" ]; then
+              echo "Non-200 response detected, stopping early."
+              break
+            fi
+            if [ "$i" -lt 6 ]; then
+              SLEEP_TIME=$((15 + RANDOM % 7))
+              sleep $SLEEP_TIME
+            fi
+          done
 
       - name: Keep repository active (1st of every month)
         if: github.event_name == 'schedule'
